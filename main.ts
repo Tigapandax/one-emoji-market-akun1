@@ -46,13 +46,18 @@ function validate(text: string): void {
   if (!/\p{Extended_Pictographic}/u.test(text)) {
     throw new Error("entry must be an emoji");
   }
+  // One clean glyph: a single code point, so no ZWJ sequences, skin-tone
+  // modifiers or variation selectors can smuggle a second picture in.
+  if ([...text].length !== 1) {
+    throw new Error("entry must be a single emoji code point");
+  }
   if (/[\p{L}\p{N}\p{P}\p{S}\s]/u.test(text.replace(/\p{Extended_Pictographic}/gu, ""))) {
     throw new Error("entry must hold the emoji and nothing else");
   }
 }
 
 function selfTest(): void {
-  const invalid = ["", "   ", "🫠🫠", "🫠 dip", "x", "🫠 ", "📉📉", "🫠!"];
+  const invalid = ["", "   ", "🫠🫠", "🫠 dip", "x", "🫠 ", "📉📉", "🫠!", "👨‍💻"];
   for (const bad of invalid) {
     let threw = false;
     try {
